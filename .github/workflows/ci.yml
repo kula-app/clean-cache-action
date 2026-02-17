@@ -45,3 +45,64 @@ jobs:
             git diff --stat dist/
             exit 1
           fi
+
+  integration-test:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      actions: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create test file
+        run: echo "integration-test-${{ github.run_id }}-${{ github.run_attempt }}" > /tmp/test-cache-file.txt
+
+      - name: Save cache
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/test-cache-file.txt
+          key: ci-integration-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Verify cache exists
+        uses: actions/cache/restore@v4
+        id: verify-cache
+        with:
+          path: /tmp/test-cache-file.txt
+          key: ci-integration-${{ github.run_id }}-${{ github.run_attempt }}
+          lookup-only: true
+
+      - name: Assert cache was found
+        if: steps.verify-cache.outputs.cache-hit != 'true'
+        run: |
+          echo "::error::Cache was not found after saving"
+          exit 1
+
+      - name: Run clean-cache-action
+        uses: ./
+        id: clean
+        with:
+          key: ci-integration-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Assert deleted count
+        run: |
+          count="${{ steps.clean.outputs.deleted-count }}"
+          if [ "$count" != "1" ]; then
+            echo "::error::Expected deleted-count=1, got '$count'"
+            exit 1
+          fi
+
+      - name: Verify cache is gone
+        uses: actions/cache/restore@v4
+        id: verify-deleted
+        with:
+          path: /tmp/test-cache-file.txt
+          key: ci-integration-${{ github.run_id }}-${{ github.run_attempt }}
+          lookup-only: true
+
+      - name: Assert cache was deleted
+        if: steps.verify-deleted.outputs.cache-hit == 'true'
+        run: |
+          echo "::error::Cache still exists after deletion"
+          exit 1
