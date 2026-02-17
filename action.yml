@@ -1,0 +1,27 @@
+name: 'Clean Cache'
+description: 'Delete GitHub Actions caches by key prefix'
+author: 'kula.app'
+
+branding:
+  icon: 'trash-2'
+  color: 'orange'
+
+inputs:
+  key:
+    description: 'Cache key prefix to match for deletion'
+    required: true
+  ref:
+    description: 'Git ref to scope cache deletion (e.g. refs/heads/main)'
+    required: false
+  token:
+    description: 'GitHub token with actions:write permission'
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  deleted-count:
+    description: 'Number of caches successfully deleted'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'
