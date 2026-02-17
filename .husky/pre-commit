@@ -1,0 +1,10 @@
+pnpm format:check
+pnpm lint
+pnpm test
+pnpm build
+
+# Fail if dist/ has uncommitted changes after build
+if [ -n "$(git diff --name-only dist/)" ]; then
+  echo "dist/ is out of date. Stage the changes and commit again."
+  exit 1
+fi
