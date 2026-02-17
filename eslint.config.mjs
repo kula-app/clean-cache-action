@@ -16,14 +16,11 @@ export default [
     },
     rules: {
       ...eslint.configs.recommended.rules,
-      '@typescript-eslint/no-unused-vars': [
-        'error',
-        { argsIgnorePattern: '^_' },
-      ],
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/no-explicit-any': 'warn',
     },
   },
   {
-    ignores: ['dist/', 'lib/', 'node_modules/', 'jest.config.ts'],
+    ignores: ['dist/', 'lib/', 'node_modules/', 'vitest.config.ts'],
   },
 ];

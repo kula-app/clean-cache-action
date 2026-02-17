@@ -69,3 +69,21 @@ Keep commit messages focused on the technical changes made and their purpose.
 ### File Renaming
 
 Always use `git mv` for renaming files to preserve git history.
+
+## Project Setup
+
+- **Package manager:** Use `pnpm`, not npm. Run `pnpm add <package>` for dependencies.
+- **Build:** `pnpm build` compiles TypeScript and bundles with ncc.
+- **Testing:** `pnpm test` runs Vitest. All tests live in `__tests__/`. Use `pnpm test:watch` for watch mode.
+- **Linting:** `pnpm lint` runs ESLint. `pnpm format` runs Prettier. `pnpm format:check` verifies formatting.
+
+## Verification Loop
+
+When iterating on changes (e.g., addressing review feedback, fixing bugs, or implementing features), run these steps before considering work complete:
+
+1. **Build:** `pnpm build`
+2. **Test:** `pnpm test`
+3. **Lint:** `pnpm lint`
+4. **Format:** `pnpm format:check`
+
+If any step fails, fix the issue and re-run from that step. Do not commit until all steps pass.
