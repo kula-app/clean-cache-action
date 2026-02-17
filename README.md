@@ -23,17 +23,17 @@ A GitHub Action that deletes GitHub Actions caches by key prefix using the GitHu
 
 ## Inputs
 
-| Name    | Type   | Required | Default              | Description                                          |
-| ------- | ------ | -------- | -------------------- | ---------------------------------------------------- |
-| `key`   | string | Yes      |                      | Cache key prefix to match for deletion               |
-| `ref`   | string | No       |                      | Git ref to scope cache deletion (e.g. refs/heads/main) |
-| `token` | string | No       | `${{ github.token }}` | GitHub token with `actions:write` permission         |
+| Name    | Type   | Required | Default               | Description                                            |
+| ------- | ------ | -------- | --------------------- | ------------------------------------------------------ |
+| `key`   | string | Yes      |                       | Cache key prefix to match for deletion                 |
+| `ref`   | string | No       |                       | Git ref to scope cache deletion (e.g. refs/heads/main) |
+| `token` | string | No       | `${{ github.token }}` | GitHub token with `actions:write` permission           |
 
 ## Outputs
 
-| Name            | Description                            |
-| --------------- | -------------------------------------- |
-| `deleted-count` | Number of caches successfully deleted  |
+| Name            | Description                           |
+| --------------- | ------------------------------------- |
+| `deleted-count` | Number of caches successfully deleted |
 
 ## Permissions
 
