@@ -24,6 +24,7 @@
   ],
   "author": "kula.app",
   "license": "MIT",
+  "packageManager": "pnpm@10.30.0",
   "dependencies": {
     "@actions/core": "^1.11.1",
     "@actions/github": "^6.0.0"
