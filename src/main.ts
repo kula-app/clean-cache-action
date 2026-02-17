@@ -16,11 +16,16 @@ export async function run(): Promise<void> {
     const ref = core.getInput('ref') || undefined;
     const token = core.getInput('token', { required: true });
 
+    core.info(`Repository: ${github.context.repo.owner}/${github.context.repo.repo}`);
+    core.info(`Cache key prefix: "${key}"`);
+    if (ref) {
+      core.info(`Scoped to ref: "${ref}"`);
+    }
+
     const octokit = github.getOctokit(token);
     const { owner, repo } = github.context.repo;
 
-    core.info(`Searching for caches with key prefix "${key}"${ref ? ` scoped to ref "${ref}"` : ''}...`);
-
+    core.info('Fetching matching caches...');
     const caches = await listCaches(octokit, owner, repo, key, ref);
 
     if (caches.length === 0) {
@@ -30,17 +35,27 @@ export async function run(): Promise<void> {
     }
 
     core.info(`Found ${caches.length} matching cache(s).`);
+    core.startGroup('Cache details');
+    for (const cache of caches) {
+      core.info(
+        `  - ${cache.key} (${formatBytes(cache.size_in_bytes)}, ref: ${cache.ref}, created: ${cache.created_at})`,
+      );
+    }
+    core.endGroup();
 
     let deletedCount = 0;
+    let totalFreed = 0;
     for (const cache of caches) {
-      core.info(`Deleting cache: ${cache.key} (${formatBytes(cache.size_in_bytes)})...`);
+      core.info(`Deleting cache: ${cache.key} (ID: ${cache.id}, ${formatBytes(cache.size_in_bytes)})...`);
       const success = await deleteCache(octokit, owner, repo, cache.id);
       if (success) {
         deletedCount++;
+        totalFreed += cache.size_in_bytes;
+        core.info(`  Deleted successfully.`);
       }
     }
 
-    core.info(`Successfully deleted ${deletedCount} of ${caches.length} cache(s).`);
+    core.info(`Successfully deleted ${deletedCount} of ${caches.length} cache(s), freeing ${formatBytes(totalFreed)}.`);
     core.setOutput('deleted-count', String(deletedCount));
   } catch (error) {
     core.setFailed(`Action failed: ${error instanceof Error ? error.message : String(error)}`);
